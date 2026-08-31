@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a1a1a;background:#f5f4f0;min-height:100vh;padding:2rem 1rem}
+.container{max-width:1150px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin-bottom:1.5rem}
+.alert-panel{background:#fff;border:0.5px solid #e0ddd5;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem}
+.alert-title{font-size:11px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem}
+.alert-items{display:flex;flex-direction:column;gap:8px}
+.alert-item{display:flex;align-items:center;gap:10px;font-size:13px;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.b-overdue{background:#FCEBEB;color:#A32D2D}
+.b-soon{background:#FAEEDA;color:#854F0B}
+.b-ok{background:#EAF3DE;color:#3B6D11}
+.method-pill{background:#faf9f6;border:0.5px solid #ddd;color:#666;padding:2px 8px;border-radius:20px;font-size:11px;display:inline-flex;align-items:center;gap:4px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:10px;flex-wrap:wrap}
+.toolbar-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar-title{font-size:16px;font-weight:500;margin-right:4px}
+.sort-btn{background:none;border:0.5px solid #ddd;border-radius:8px;padding:5px 11px;font-size:12px;cursor:pointer;color:#666;display:inline-flex;align-items:center;gap:5px}
+.sort-btn:hover{border-color:#aaa;color:#1a1a1a}
+.sort-btn.active{border-color:#1a1a1a;color:#1a1a1a;background:#f0efe9;font-weight:500}
+.btn-primary{background:#1a1a1a;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-primary:hover{opacity:.85}
+.btn-outline{background:none;border:0.5px solid #ccc;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;color:#666;display:inline-flex;align-items:center;gap:5px}
+.btn-outline:hover{border-color:#aaa;color:#1a1a1a}
+.table-wrap{background:#fff;border:0.5px solid #e0ddd5;border-radius:12px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:500;color:#999;text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border-bottom:0.5px solid #e0ddd5;background:#faf9f6;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:#1a1a1a}
+th.sorted{color:#1a1a1a}
+td{padding:10px 12px;border-bottom:0.5px solid #e0ddd5;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.overdue td{background:#FCEBEB14}
+tr.soon td{background:#FAEEDA10}
+.cname{font-weight:500;font-size:13px}
+.cinfo{color:#888;font-size:11px;margin-top:2px}
+.action-btns{display:flex;gap:5px;flex-wrap:wrap}
+.btn-sm{background:none;border:0.5px solid #ddd;border-radius:8px;padding:3px 7px;cursor:pointer;font-size:11px;color:#666;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.btn-sm:hover{border-color:#aaa;color:#1a1a1a}
+.btn-contacted{border-color:#A7C98B;color:#3B6D11}
+.btn-contacted:hover{background:#EAF3DE;border-color:#A7C98B;color:#3B6D11}
+.btn-del:hover{border-color:#E24B4A;color:#A32D2D}
+.empty{text-align:center;color:#aaa;padding:2.5rem;font-size:14px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:1.5rem;width:380px;max-width:95vw}
+.modal-title{font-size:15px;font-weight:500;margin-bottom:1.25rem}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:12px;color:#666;margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;font-size:13px;padding:7px 10px;border:0.5px solid #ccc;border-radius:8px;background:#fff;color:#1a1a1a;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#888}
+.field textarea{resize:vertical;min-height:56px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:1.25rem}
+.btn-cancel{background:none;border:0.5px solid #ccc;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;color:#666}
+.no-alerts{color:#aaa;font-size:13px}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Contact Tracker</h1>
+<div class="alert-panel">
+  <div class="alert-title">Outreach alerts</div>
+  <div class="alert-items" id="alertPanel"><span class="no-alerts">No contacts added yet.</span></div>
+</div>
+<div class="toolbar">
+  <div class="toolbar-left">
+    <span class="toolbar-title">Contacts</span>
+    <button class="sort-btn active" id="sortDue" onclick="setSort('due')">📅 Due date</button>
+    <button class="sort-btn" id="sortName" onclick="setSort('name')">A–Z</button>
+  </div>
+  <div class="toolbar-right">
+    <button class="btn-outline" onclick="exportContacts()">↓ Export</button>
+    <label class="btn-outline" style="cursor:pointer">↑ Import<input type="file" accept=".json" onchange="importContacts(event)" style="display:none"></label>
+    <button class="btn-primary" onclick="openModal()">+ Add contact</button>
+  </div>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th onclick="setSort('name')" id="thName">Name</th>
+    <th>Contact info</th>
+    <th>Frequency</th>
+    <th>Method</th>
+    <th>Last contacted</th>
+    <th onclick="setSort('due')" id="thDue">Next due</th>
+    <th>Status</th>
+    <th>Actions</th>
+  </tr></thead>
+  <tbody id="tableBody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="modalOverlay" class="modal-overlay" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Add contact</div>
+    <div class="field"><label>Full name</label><input id="fName" placeholder="e.g. Sarah Johnson"></div>
+    <div class="field"><label>Phone / Email</label><input id="fContact" placeholder="e.g. sarah@email.com"></div>
+    <div class="field"><label>Contact frequency</label>
+      <select id="fFreq">
+        <option value="monthly">Monthly</option>
+        <option value="quarterly">Quarterly (every 3 months)</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    </div>
+    <div class="field"><label>Preferred method</label>
+      <select id="fMethod">
+        <option value="Call">Call</option>
+        <option value="Text">Text</option>
+        <option value="Email">Email</option>
+      </select>
+    </div>
+    <div class="field"><label>Last contacted</label><input id="fLast" type="date"></div>
+    <div class="field"><label>Notes</label><textarea id="fNotes" placeholder="Optional notes..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveContact()">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let contacts=[];let editId=null;let sortMode='due';
+try{const r=localStorage.getItem('ct_v3');if(r)contacts=JSON.parse(r);}catch(e){}
+function persist(){try{localStorage.setItem('ct_v3',JSON.stringify(contacts));}catch(e){}}
+
+function exportContacts(){
+  const data=JSON.stringify({version:1,exported:new Date().toISOString(),contacts},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download='my_contacts_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();URL.revokeObjectURL(url);showToast('Contacts exported!');
+}
+function importContacts(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      const imported=parsed.contacts||parsed;
+      if(!Array.isArray(imported))throw new Error();
+      const existing=new Set(contacts.map(c=>c.id));
+      let added=0,skipped=0;
+      imported.forEach(c=>{if(existing.has(c.id))skipped++;else{contacts.push(c);added++;}});
+      persist();render();
+      showToast('Imported '+added+' contact'+(added!==1?'s':'')+(skipped?' ('+skipped+' already existed)':'')+'!');
+    }catch(err){alert('Could not read file. Make sure it\'s a contacts export from this app.');}
+    e.target.value='';
+  };
+  reader.readAsText(file);
+}
+function nextDue(last,freq){
+  const d=new Date(last+'T12:00:00');
+  if(freq==='monthly')d.setMonth(d.getMonth()+1);
+  else if(freq==='quarterly')d.setMonth(d.getMonth()+3);
+  else d.setFullYear(d.getFullYear()+1);
+  return d;
+}
+function getStatus(next){
+  const now=new Date();now.setHours(0,0,0,0);
+  const soon=new Date(now);soon.setDate(soon.getDate()+30);
+  if(next<now)return'overdue';if(next<=soon)return'soon';return'ok';
+}
+function fmt(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function freqLabel(f){return f==='monthly'?'Monthly':f==='quarterly'?'Quarterly':'Yearly';}
+function methodIcon(m){return m==='Call'?'📞':m==='Text'?'💬':'✉️';}
+function toDateStr(d){return d.toISOString().split('T')[0];}
+function setSort(mode){
+  sortMode=mode;
+  document.getElementById('sortDue').classList.toggle('active',mode==='due');
+  document.getElementById('sortName').classList.toggle('active',mode==='name');
+  document.getElementById('thName').classList.toggle('sorted',mode==='name');
+  document.getElementById('thDue').classList.toggle('sorted',mode==='due');
+  render();
+}
+function getSorted(){
+  return [...contacts].sort((a,b)=>{
+    if(sortMode==='name')return a.name.localeCompare(b.name);
+    return nextDue(a.last,a.freq)-nextDue(b.last,b.freq);
+  });
+}
+function markContacted(id){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  c.last=toDateStr(new Date());persist();render();
+  showToast('Marked '+c.name+' as contacted — cycle reset!');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function render(){
+  const body=document.getElementById('tableBody');const panel=document.getElementById('alertPanel');
+  if(!contacts.length){
+    body.innerHTML='<tr><td colspan="8" class="empty">No contacts yet — add your first one!</td></tr>';
+    panel.innerHTML='<span class="no-alerts">No contacts added yet.</span>';return;
+  }
+  const sorted=getSorted();
+  const alertSorted=[...contacts].sort((a,b)=>nextDue(a.last,a.freq)-nextDue(b.last,b.freq));
+  let rows='',alerts=[];
+  alertSorted.forEach(c=>{
+    const next=nextDue(c.last,c.freq);const st=getStatus(next);
+    const bc=st==='overdue'?'b-overdue':st==='soon'?'b-soon':'b-ok';
+    const stLabel=st==='overdue'?'Overdue':st==='soon'?'Due soon':'On track';
+    if(st!=='ok')alerts.push('<div class="alert-item"><span class="badge '+bc+'">'+stLabel+'</span><strong>'+c.name+'</strong><span style="color:#888">— '+methodIcon(c.method)+' '+c.method+' by '+fmt(next)+'</span><button class="btn-sm btn-contacted" onclick="markContacted(\''+c.id+'\')">✓ Mark contacted</button></div>');
+  });
+  sorted.forEach(c=>{
+    const next=nextDue(c.last,c.freq);const st=getStatus(next);
+    const stLabel=st==='overdue'?'Overdue':st==='soon'?'Due soon':'On track';
+    const bc=st==='overdue'?'b-overdue':st==='soon'?'b-soon':'b-ok';
+    rows+='<tr class="'+(st==='ok'?'':st)+'"><td><div class="cname">'+c.name+'</div>'+(c.notes?'<div class="cinfo">'+c.notes+'</div>':'')+'</td><td><div class="cinfo" style="font-size:12px;color:#666">'+c.contact+'</div></td><td>'+freqLabel(c.freq)+'</td><td><span class="method-pill">'+methodIcon(c.method)+' '+c.method+'</span></td><td style="color:#888;font-size:12px">'+(c.last?fmt(new Date(c.last+'T12:00:00')):'—')+'</td><td style="font-size:12px">'+fmt(next)+'</td><td><span class="badge '+bc+'">'+stLabel+'</span></td><td><div class="action-btns"><button class="btn-sm btn-contacted" onclick="markContacted(\''+c.id+'\')" title="Reset cycle to today">✓ Contacted</button><button class="btn-sm" onclick="openModal(\''+c.id+'\')">Edit</button><button class="btn-sm btn-del" onclick="del(\''+c.id+'\')">🗑</button></div></td></tr>';
+  });
+  body.innerHTML=rows;
+  panel.innerHTML=alerts.length?alerts.join(''):'<span class="no-alerts" style="color:#3B6D11">All contacts on track — nothing due soon.</span>';
+}
+function openModal(id){
+  editId=id||null;const c=id?contacts.find(x=>x.id===id):null;
+  document.getElementById('modalTitle').textContent=c?'Edit contact':'Add contact';
+  document.getElementById('fName').value=c?c.name:'';document.getElementById('fContact').value=c?c.contact:'';
+  document.getElementById('fFreq').value=c?c.freq:'monthly';document.getElementById('fMethod').value=c?c.method:'Call';
+  document.getElementById('fLast').value=c?c.last:'';document.getElementById('fNotes').value=c?c.notes:'';
+  document.getElementById('modalOverlay').style.display='flex';
+}
+function closeModal(){document.getElementById('modalOverlay').style.display='none';editId=null;}
+function saveContact(){
+  const name=document.getElementById('fName').value.trim();const contact=document.getElementById('fContact').value.trim();const last=document.getElementById('fLast').value;
+  if(!name||!contact||!last){alert('Please fill in name, contact info, and last contacted date.');return;}
+  const obj={id:editId||Date.now().toString(),name,contact,freq:document.getElementById('fFreq').value,method:document.getElementById('fMethod').value,last,notes:document.getElementById('fNotes').value.trim()};
+  if(editId){const i=contacts.findIndex(x=>x.id===editId);contacts[i]=obj;}else contacts.push(obj);
+  persist();closeModal();render();
+}
+function del(id){if(!confirm('Remove this contact?'))return;contacts=contacts.filter(x=>x.id!==id);persist();render();}
+setSort('due');
+</script>
+</body>
+</html>
